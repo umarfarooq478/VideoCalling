@@ -1,6 +1,6 @@
-# Project Plan and Task Breakdown: Social Video Calling App
+# Project Plan and Task Breakdown: Poppin (working name)
 
-Version 0.1 (draft) · Companion to `docs/SRS.md` · Requirement IDs (AUTH-1, CALL-9 and so on) refer to the SRS.
+Version 0.2 (draft) · Companion to `docs/SRS.md` · Requirement IDs (AUTH-1, CALL-9 and so on) refer to the SRS.
 
 Estimates are rough, in ideal person-days (pd), for planning only. They assume a small team (see section 2) and should be re-estimated after the architecture phase.
 
@@ -44,15 +44,18 @@ Critical path: Phase 0, then 1 (architecture), then 2, then M0 to M3, then M6 an
 Task IDs: `<module>-<n>`. Dependencies are in brackets. Priority follows the SRS (M, S, C).
 
 ### Module A: Product and discovery (Phase 0)
+Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI moderation, staffing, pricing, coin economy, match limit, ringing, name). Remaining work is verification and paperwork.
+
 | ID | Task | Est. | Output |
 |---|---|---|---|
-| A-1 | Review SRS with stakeholders and resolve open questions (SRS section 8) | 2 pd | SRS v1.0 |
-| A-2 | Choose payout provider and launch countries (R5) | 2 pd | Decision record |
-| A-3 | Decide Apple Sign-In, age-verification and AI-moderation scope (R2, R3) | 1 pd | Decision record |
-| A-4 | Build cost model: Agora minutes, Stream MAU, Firebase, effects SDK | 3 pd | Spreadsheet and budget alerts plan |
+| A-1 | Review SRS v0.2 and close the remaining open questions (SRS section 8) | 1 pd | SRS v1.0 |
+| A-2 | Confirm Stripe Connect covers creator payouts in US, UK, Canada, Australia; confirm fees and KYC flow. Launch countries decided. (R5) | 1 pd | Decision record |
+| A-3 | Select AI moderation vendor and outsourced human-moderation vendor. Scope decided: Apple Sign-In in, AI moderation at launch, selfie age check deferred (R2, R11) | 3 pd | Vendor decision |
+| A-4 | Build cost model: Agora minutes, Stream MAU, Firebase, effects SDK, AI moderation, with 20 free matches per day and the 50% gift split | 3 pd | Spreadsheet and budget alerts plan |
 | A-5 | Write legal documents: Terms, Privacy Policy, Community Guidelines, creator terms | 4 pd | Drafts for legal review |
-| A-6 | Trust and safety policy: report categories, actions, SLAs, escalation | 3 pd | Policy doc |
-| A-7 | Name, branding, store accounts (Apple, Google, Agora, Stream, Firebase billing) | 3 pd | Accounts ready |
+| A-6 | Trust and safety policy: report categories, actions, escalation. SLAs: urgent reports 1 hour, others 24 hours. Hire or contract in-house moderators and the after-hours vendor | 4 pd | Policy doc and staffing plan |
+| A-7 | Verify the name Poppin (trademark, domain, App Store and Play availability), brand, store accounts (Apple, Google, Agora, Stream, Firebase billing) | 3 pd | Accounts ready |
+| A-8 | Legal advice on virtual-gift cash-out and video chat rules in US, UK, Canada, Australia (for example UK Online Safety Act) | 3 pd | Legal memo |
 
 ### Module B: Architecture design (Phase 1)
 | ID | Task | Est. | Output |
@@ -62,17 +65,17 @@ Task IDs: `<module>-<n>`. Dependencies are in brackets. Priority follows the SRS
 | B-3 | Firestore data model and indexes, sharded counters, denormalization strategy | 3 pd | Schema doc |
 | B-4 | Security design: Firestore/Storage rules, roles through custom claims, App Check, token scoping (NFR-SEC) | 2 pd | Security doc and rules skeleton |
 | B-5 | Auth and identity design: account linking, phone OTP, ban enforcement by identifier | 1 pd | Flow doc |
-| B-6 | Call signaling design: invite/ring/accept/decline/timeout state machine, busy status, reconnect (CALL-9, 10); leave a hook for native ringing | 2 pd | State machine and sequence diagrams |
+| B-6 | Call signaling design: invite/ring/accept/decline/timeout state machine, busy status, reconnect, high-priority push ringing on iOS and Android (CALL-9, 10); leave a hook for native ringing later | 2 pd | State machine and sequence diagrams |
 | B-7 | Matching design: queue, atomic pairing, filters, anti-repeat, cooldowns, load-test approach (MATCH-7, R8) | 2 pd | Design and prototype plan |
 | B-8 | Rooms and live design: roles, stage/audience, Agora channel profiles, host controls | 1.5 pd | Design doc |
 | B-9 | Wallet and ledger design: double-entry ledger, idempotency, receipt validation, gift transaction atomicity, payout flow (COIN, PAY) | 3 pd | Design doc |
 | B-10 | Presence design: single source of truth (R9) and chat media storage decision (R10) | 1 pd | ADR |
 | B-11 | Notification design: FCM topics, categories, in-app center | 1 pd | Design doc |
 | B-12 | Cloud Functions API contracts (SRS 6.2) with request/response schemas, errors, rate limits | 2 pd | OpenAPI-style spec |
-| B-13 | Moderation and admin architecture: reports pipeline, evidence capture, audit log, admin roles | 1.5 pd | Design doc |
+| B-13 | Moderation and admin architecture: reports pipeline, priority queue, AI moderation integration (frame sampling, thresholds, auto-end), evidence capture, audit log, admin roles | 2.5 pd | Design doc |
 | B-14 | Observability and cost design: Crashlytics, analytics event taxonomy, logging, alerts, budgets | 1 pd | Doc |
 | B-15 | Environments and release design: dev/staging/prod, flavors, Remote Config, feature flags, versioning, CI/CD | 1 pd | Doc |
-| B-16 | Technical spikes: (a) Agora plus effects SDK on a low-end phone, (b) Firestore matcher under load, (c) Stream and Firebase auth bridge | 5 pd | Spike reports, go/no-go |
+| B-16 | Technical spikes: (a) Agora plus effects SDK on a low-end phone, (b) Firestore matcher under load, (c) Stream and Firebase auth bridge, (d) AI moderation vendor on live video | 6 pd | Spike reports, go/no-go |
 
 ### Module C: UI/UX design (Phase 1b)
 | ID | Task | Est. | Output |
@@ -118,7 +121,7 @@ Task IDs: `<module>-<n>`. Dependencies are in brackets. Priority follows the SRS
 | E0-4 | Terms/Privacy acceptance, account deletion flow with data cleanup (AUTH-7, 8) | 3 |
 | E0-5 | Interests, gender, country fields (PROF-2, 3) | 1 |
 | E0-6 | Privacy settings and settings screens (PROF-4, SET-1 to 5) | 2.5 |
-| E0-7 | Apple Sign-In, if approved in A-3 (AUTH-9) | 1 |
+| E0-7 | Sign in with Apple (AUTH-9, required) | 1 |
 
 #### M1 Social graph, presence, safety basics, notifications (SRS 3.3, 3.11, 3.13, 3.14) ~ 20 pd
 | ID | Task | Est. |
@@ -147,7 +150,7 @@ Task IDs: `<module>-<n>`. Dependencies are in brackets. Priority follows the SRS
 | ID | Task | Est. |
 |---|---|---|
 | E3-1 | Agora token function with permission checks (CALL-1) | 2 |
-| E3-2 | Call signaling and state machine: ring, accept, decline, timeout, busy (CALL-9, 10, P1-1 to 4) | 5 |
+| E3-2 | Call signaling and state machine: ring, accept, decline, timeout, busy, high-priority push with ringtone when backgrounded (CALL-9, 10, P1-1 to 4) | 6 |
 | E3-3 | 1:1 call screen and controls: mute, camera, flip, speaker (CALL-2, 3) | 4 |
 | E3-4 | Network quality indicator, reconnect, error handling (CALL-6) | 3 |
 | E3-5 | Group calls: create, invite, host controls, grid and active speaker (GRP-1 to 4) | 6 |
@@ -175,9 +178,10 @@ Task IDs: `<module>-<n>`. Dependencies are in brackets. Priority follows the SRS
 | E5-3 | Block/report-aware pairing (MATCH-3) | 2 |
 | E5-4 | Skip, cooldown, timeout UX (MATCH-4, 5) | 2 |
 | E5-5 | Post-call screen: follow, report, block, next (MATCH-6, 8, SOC-7) | 2 |
-| E5-6 | Daily match limits (MATCH-9) | 1 |
+| E5-6 | Daily match limit: 20 free per day, unlimited premium (MATCH-9) | 1 |
+| E5-7 | AI moderation hookup for match calls: frame sampling, auto-end, report creation (SAFE-9) | 5 |
 
-Gate: public matching launches only after M7 moderation tooling is live (see section 5).
+Gate: public matching launches only after M7 moderation tooling and staffing are live (see section 5).
 
 #### M6 Monetization (SRS 3.12) ~ 28 pd
 | ID | Task | Est. |
@@ -200,6 +204,7 @@ Gate: public matching launches only after M7 moderation tooling is live (see sec
 | E7-5 | Catalog and config management (ADM-5) | 3 |
 | E7-6 | Payout provider integration, KYC, request and approval flow (PAY-2 to 4, ADM-6) | 8 |
 | E7-7 | Banned-word filter (SAFE-8) | 1 |
+| E7-9 | AI moderation for public rooms and streams, priority-based report queue, appeals (SAFE-9, SAFE-4) | 5 |
 | E7-8 | Basic analytics dashboards (ADM-7) | 2 |
 
 #### M8 Hardening (feeds Phase 4)
@@ -231,7 +236,7 @@ Performance tuning, accessibility pass, localization readiness, crash and ANR fi
 | G-7 | Moderation team onboarding and runbooks | 3 pd |
 
 ### Module H: Post-launch backlog (Could)
-Native call ringing (CallKit and Android full-screen intents), AI auto-moderation, ID or selfie verification, feed/posts/stories, screen sharing, contact discovery, replays, localization, web client, ads.
+Native call ringing (CallKit and Android full-screen intents), selfie or ID age verification, feed/posts/stories, screen sharing, contact discovery, replays, localization, web client, ads.
 
 ---
 
@@ -253,7 +258,7 @@ Assuming the team in section 2, working in parallel.
 | 24 to 27 | Phase 4 QA, security, store submission |
 | 27 to 30 | Beta and staged launch |
 
-About 30 weeks (7 months) with the suggested team. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
+About 31 weeks (7 months) with the suggested team, including about 2 weeks added for AI moderation and push-based ringing. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
 
 ---
 
@@ -261,8 +266,8 @@ About 30 weeks (7 months) with the suggested team. A smaller team or a later sta
 
 1. Architecture spikes (B-16) must pass before M3 starts. If effects SDK or matcher spikes fail, the design changes.
 2. UI hi-fi screens for a milestone must be done before that milestone starts.
-3. Payout provider and countries (A-2) must be decided before M7. KYC onboarding can take weeks, so start vendor onboarding during M3.
-4. **Matching launch gate:** M5 stays behind a feature flag until M7 moderation tooling, a staffed moderation process (A-6, G-7) and the age-gate decision (A-3) are all complete.
+3. Stripe Connect coverage for the four launch countries (A-2) must be confirmed before M7. KYC onboarding can take weeks, so start vendor onboarding during M3.
+4. **Matching launch gate:** M5 stays behind a feature flag until M7 moderation tooling, AI moderation (E5-7, E7-9), a staffed moderation process with the 1-hour urgent SLA (A-6, G-7) and legal sign-off (A-8) are all complete.
 5. Store review: submit a first build by week 24 to leave time for rework.
 
 ---

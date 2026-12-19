@@ -1,6 +1,6 @@
-# Software Requirements Specification: Social Video Calling App
+# Software Requirements Specification: Poppin (working name), Social Video Calling App
 
-Version 0.1 (draft) · 2026-12-19 · Status: for review
+Version 0.2 (draft) · 2026-12-19 · Status: for review. v0.2 records the decisions in section 1.5.
 
 ---
 
@@ -25,9 +25,8 @@ Out of scope for v1 (candidates for later):
 - Activity feed, posts, stories.
 - Screen sharing.
 - Ads.
-- AI auto-moderation.
-- ID/selfie verification.
-- Native call UI when the app is closed (see 3.4 and Risks).
+- ID/selfie age verification (planned follow-up).
+- Native call UI (CallKit, full-screen call alerts). v1 uses high-priority push with ringtone (see CALL-9).
 - Multi-language UI.
 
 ### 1.3 Definitions
@@ -58,8 +57,8 @@ Out of scope for v1 (candidates for later):
 | Safety | Report/block, 18+ self-declared DOB gate, admin dashboard |
 | Monetization | Premium subscription, coins and gifts, creator cash-out |
 | Matching | Filters by gender, country and interests; gender filter is premium |
-| Ringing | In-app only |
-| Audience | Global, youth/Gen-Z focused, English at launch |
+| Ringing | High-priority push with ringtone when backgrounded, in-app ring when open. No native call UI in v1 |
+| Audience | Youth/Gen-Z focused, English at launch (see launch region) |
 
 ---
 
@@ -79,6 +78,20 @@ Flutter app ──► Firebase Auth / Firestore / Storage / FCM
      └──► Stream Chat SDK (messaging)
 Admin web dashboard ──► Firebase (admin role) / Cloud Functions
 ```
+
+### 1.5 Decisions recorded in v0.2
+| Topic | Decision |
+|---|---|
+| App name | **Poppin** (working name). Trademark and store-name availability to be verified before store setup |
+| Launch region | Phased: US, UK, Canada, Australia first. Purchases and creator payouts only in these countries at launch. Expansion later, country by country |
+| Payout provider | Stripe Connect (expected; confirm it supports payouts to creators in all four countries before build) |
+| Sign in with Apple | Included on iOS (AUTH-9 is Must) |
+| Age and safety | Self-declared DOB (18+) plus automated AI moderation of video and chat for random matching and public video from day one. Selfie age checks deferred |
+| Human moderation | Small in-house team plus outsourced after-hours coverage. Targets: urgent reports reviewed within 1 hour, others within 24 hours |
+| Premium pricing (US) | $9.99 per month, $59.99 per year |
+| Coin economy | 100 coins = $1.00 in packs of 500, 1,200, 3,000, 6,500 and 14,000 coins. 1 gifted coin = 1 diamond. Cash-out at $0.005 per diamond (50% platform share). Minimum cash-out $50. All values configurable by admin |
+| Free match limit | 20 random matches per day free, unlimited for premium |
+| Ringing | High-priority push with ringtone, no native call UI in v1 |
 
 ### 2.2 User classes
 1. **Regular user.** Calls, chats, follows, joins rooms.
@@ -118,7 +131,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | AUTH-6 | The user may link additional sign-in methods to the same account. | S |
 | AUTH-7 | The user can log out and delete their account in-app. Deletion removes or anonymizes personal data per the privacy policy. | M |
 | AUTH-8 | The user must accept Terms of Service and Privacy Policy and Community Guidelines before use. | M |
-| AUTH-9 | Apple Sign-In is not requested. **Note:** Apple requires it on iOS when other third-party social sign-in is offered (Google). See Open Issues. | M |
+| AUTH-9 | Sign in with Apple on iOS, as required by Apple when Google sign-in is offered. | M |
 
 ### 3.2 Profiles
 | ID | Requirement | Pri |
@@ -154,7 +167,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | CALL-6 | Network quality indicator and automatic reconnect for short drops. Calls end after a timeout of 30 seconds without a connection. | M |
 | CALL-7 | Call history: type, participants, duration, time. Missed and declined calls are shown. | M |
 | CALL-8 | Do Not Disturb mode makes the user appear busy and declines calls. | S |
-| CALL-9 | **Ringing is in-app only.** Incoming calls ring while the app is in the foreground. If the app is in the background or closed, the user receives a standard push notification that opens the app. A missed call is recorded if not answered within 30 seconds. | M |
+| CALL-9 | **Ringing.** Incoming calls ring in-app while the app is in the foreground. If the app is in the background or closed, the user receives a high-priority push (FCM high priority on Android, time-sensitive notification on iOS) with a ringtone that opens the incoming-call screen. There is no native call UI (CallKit or full-screen intent) in v1. The signaling layer must allow adding it later. A missed call is recorded if not answered within 30 seconds. | M |
 | CALL-10 | Calls can be rejected by a user who is on another call (busy status). | M |
 
 ### 3.5 Private 1:1 calls
@@ -198,7 +211,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | MATCH-6 | Post-call screen: follow, report, block, or continue to next. | M |
 | MATCH-7 | Matching logic runs in a Cloud Function and Firestore queue. Matches are created atomically so a user is never paired twice. | M |
 | MATCH-8 | A visible "Report" button is always present during a match call. Reports capture a short evidence record (call ID, timestamps, participants). | M |
-| MATCH-9 | Free users have a daily limit on matches (value to be set). Premium has a higher or no limit. | S |
+| MATCH-9 | Free users are limited to 20 random matches per day (reset at local midnight). Premium users are unlimited. Limit is admin-configurable. | M |
 
 ### 3.9 Live streaming
 | ID | Requirement | Pri |
@@ -237,7 +250,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 #### 3.12.1 Coins and gifts
 | ID | Requirement | Pri |
 |---|---|---|
-| COIN-1 | Users buy coin packs via App Store / Google Play in-app purchase. | M |
+| COIN-1 | Users buy coin packs via App Store / Google Play in-app purchase. Default packs: 500, 1,200, 3,000, 6,500, 14,000 coins (100 coins = $1.00 list value). Admin-configurable. | M |
 | COIN-2 | Server-side receipt validation in Cloud Functions credits coins only after verification. | M |
 | COIN-3 | Gift catalog (static and animated). Admin can add, price and retire gifts. | M |
 | COIN-4 | Sending a gift deducts coins from the sender and credits diamonds to the receiver in one atomic transaction. The server holds the authoritative balance. | M |
@@ -249,7 +262,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | ID | Requirement | Pri |
 |---|---|---|
 | PAY-1 | Creators see diamond balance and earnings history. | M |
-| PAY-2 | Creators can apply to cash out above a minimum threshold. Diamond-to-currency rate and platform fee are configurable by admin. | M |
+| PAY-2 | Creators can apply to cash out above a minimum threshold of $50. Defaults: 1 diamond = $0.005 (50% of gift value, since 1 coin = $0.01). Rate, fee and minimum are configurable by admin. Payouts available only in launch countries (US, UK, Canada, Australia). | M |
 | PAY-3 | Creators complete identity and tax verification (KYC) through the payout provider before the first payout. | M |
 | PAY-4 | Cash-out requests are reviewed by an admin before payout, with an audit log. | M |
 | PAY-5 | Fraud controls: velocity limits, flags on suspicious gifting patterns, refund and chargeback handling. | M |
@@ -257,8 +270,8 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 #### 3.12.3 Premium subscription
 | ID | Requirement | Pri |
 |---|---|---|
-| SUB-1 | Auto-renewing subscription (monthly and annual) through store billing. | M |
-| SUB-2 | Premium benefits for v1: gender filter in matching, higher or unlimited daily matches, premium badge. Further benefits (extra effects, profile boosts) to be decided. | M |
+| SUB-1 | Auto-renewing subscription through store billing. US price: $9.99 per month, $59.99 per year. Regional pricing through store price tiers. | M |
+| SUB-2 | Premium benefits for v1: gender filter in matching, unlimited daily matches, premium badge. Further benefits (extra effects, profile boosts) to be decided. | M |
 | SUB-3 | Subscription status verified server-side and synced from store notifications. | M |
 | SUB-4 | Restore purchases and manage subscription link. | M |
 
@@ -268,13 +281,13 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | SAFE-1 | Report a user, room, stream or message with a reason category and optional note. | M |
 | SAFE-2 | Block and unblock users. A blocked list is available in settings. | M |
 | SAFE-3 | 18+ age gate at signup (see AUTH-4). | M |
-| SAFE-4 | Admin dashboard shows a queue of reports with context, user history and evidence. Moderators can warn, suspend, ban, remove content, or dismiss. | M |
+| SAFE-4 | Admin dashboard shows a queue of reports with context, user history and evidence, with priority levels. Urgent reports (minors, nudity, violence) are targeted for review within 1 hour, others within 24 hours. Moderators can warn, suspend, ban, remove content, or dismiss. Staffing: small in-house team plus outsourced after-hours coverage. | M |
 | SAFE-5 | Banned users are blocked across all sign-in methods (account, phone number and device identifier where permitted). | M |
 | SAFE-6 | Rate limits and anti-spam on follows, messages, calls and match skips. | M |
 | SAFE-7 | Community Guidelines accessible in-app. | M |
 | SAFE-8 | Banned-word filter in chat, usernames and room titles. | S |
-| SAFE-9 | AI auto-moderation of video, audio and text. | C |
-| SAFE-10 | Selfie or ID verification. | C |
+| SAFE-9 | Automated AI moderation (vendor to be selected, for example Hive or Sightengine) samples video frames and scans text in random matches, public rooms and live streams. High-confidence violations (for example nudity) end the call automatically and create a high-priority report. Borderline results create a report for human review. | M |
+| SAFE-10 | Selfie age estimation or ID verification. Deferred; triggered if age-gate abuse is observed. | C |
 
 ### 3.14 Notifications
 | ID | Requirement | Pri |
@@ -330,7 +343,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 ### 4.4 Privacy and compliance
 - NFR-PR1: Privacy Policy and Terms provided. Data collected is minimal and disclosed (App Store privacy labels, Google Play data safety).
 - NFR-PR2: Compliance with GDPR and CCPA: data export, deletion on request, consent for notifications and analytics.
-- NFR-PR3: The app is 18+ only. COPPA scope is avoided by blocking under-18 sign-ups. Because the audience is "youth/Gen-Z", the age gate must be effective and self-declaration alone has known limits (see Risks).
+- NFR-PR3: The app is 18+ only. COPPA scope is avoided by blocking under-18 sign-ups. The audience is Gen-Z adults (18 to 29). Self-declared age has known limits, so v1 pairs it with AI moderation (SAFE-9), and selfie age checks are a planned follow-up (SAFE-10).
 - NFR-PR4: Calls are not recorded by default. Any recording or evidence capture for moderation requires a disclosed policy and legal review.
 - NFR-PR5: Payments and payouts comply with store rules, tax and KYC and AML requirements of the payout provider.
 
@@ -343,7 +356,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 - NFR-U1: First call reachable within 3 taps from home for a friend.
 - NFR-U2: Support for dark and light themes, and system text scaling.
 - NFR-U3: Accessibility basics: labels for screen readers, sufficient contrast, captions are out of scope for v1.
-- NFR-U4: English at launch, with all strings externalized for later localization.
+- NFR-U4: English at launch (US, UK, Canada, Australia), with all strings externalized for later localization.
 
 ### 4.7 Maintainability and quality
 - NFR-M1: Clean architecture in Flutter (presentation, domain, data), with a state management library chosen at design time.
@@ -433,25 +446,26 @@ Matching (M5) should not ship publicly before the moderation tooling in M7 is re
 
 | # | Item | Impact | Suggested handling |
 |---|---|---|---|
-| R1 | **In-app-only ringing.** Users will miss calls when the app is in the background, which hurts retention in a calling app. | High | Keep as v1 decision, but design the call-signaling layer so CallKit (iOS) and full-screen intents (Android) can be added later without rework. Consider promoting to "Should" in v1.1. |
-| R2 | **Random stranger video + youth audience + only a self-declared age gate.** Self-declared DOB is easy to bypass, and this is the highest-risk combination (child safety, store rejection, legal exposure). | High | Add AI auto-moderation and/or age/ID verification earlier than "later". Require an active moderation team and report SLAs before public launch. Get legal advice for target markets. |
-| R3 | **Apple Sign-In** is not selected but Google is, which Apple generally requires to be accompanied by an equivalent privacy-preserving option. | Medium | Add Sign in with Apple on iOS, or confirm with store review guidelines at submission. |
+| R1 | **No native call UI in v1.** High-priority push with ringtone is less reliable than CallKit or full-screen intents. iOS may delay or suppress notifications under Focus modes, and Android battery savers can delay push. Users may miss calls. | Medium | Decided: ship with high-priority push and ringtone. Signaling is designed so native ringing can be added in v1.1. Track missed-call and answer rates to decide when. |
+| R2 | **Random stranger video + Gen-Z audience + self-declared age gate.** Self-declared DOB is easy to bypass. Highest-risk combination (child safety, store rejection, legal exposure). | High | Decided: AI moderation from day one (SAFE-9) plus in-house and outsourced human moderation with 1-hour urgent SLA. Selfie age checks kept as a trigger-based follow-up. Get legal advice for US, UK, Canada and Australia (for example UK Online Safety Act). Matching stays behind a feature flag until moderation is ready. |
+| R3 | ~~Apple Sign-In missing~~ Resolved: Sign in with Apple included (AUTH-9). | Closed | None. |
 | R4 | **App Store UGC rules** (1.2) need filtering, reporting, blocking, and published contact info. Random video chat apps get extra scrutiny. | High | Covered by SAFE requirements. Prepare review notes and demo accounts. |
-| R5 | **Cash-out compliance** (KYC, tax, AML, regional restrictions, fraud and chargebacks). | High | Choose payout provider early. Restrict payouts to supported countries at launch. |
+| R5 | **Cash-out compliance** (KYC, tax, AML, fraud and chargebacks). | High | Payouts restricted to US, UK, Canada and Australia with Stripe Connect (to be confirmed). Start provider onboarding early. Get legal and tax advice on virtual-gift payouts. |
 | R6 | **Cost.** Agora minutes, effects, and streaming can be expensive at scale, especially with free random matching. | High | Cost model and per-user limits (MATCH-9). Cap bitrate and resolution. |
+| R11 | **AI moderation vendor** adds per-minute cost and latency, and false positives can end legitimate calls. | Medium | Spike early, tune thresholds, allow user appeal, add the cost to the cost model. |
 | R7 | **Beauty filters and virtual backgrounds** may need a separate vendor, hurt performance and increase app size. | Medium | Spike early in M3. |
 | R8 | **Firestore matching at scale** can hit contention. | Medium | Prototype and load-test the matcher. Consider Realtime DB or a small dedicated service if needed. |
 | R9 | **Presence source of truth** split between Stream and Firebase can cause inconsistency. | Low | Decide in design. |
 | R10 | **Storage of media:** Stream CDN vs Firebase Storage for chat attachments. | Low | Decide in design. |
 
-Open questions for the stakeholder:
-1. Final app name and branding.
-2. Free daily match limit and premium price points.
-3. Coin pack prices, diamond-to-cash rate and platform fee.
-4. Countries for launch and for payouts.
-5. Staffing for moderation (in-house or outsourced) and report response time.
-6. Whether to reconsider the age gate strategy and AI moderation given the youth focus.
-7. Whether to add Apple Sign-In.
+Open questions remaining:
+1. Confirm the name "Poppin": trademark and App Store / Play Store availability check.
+2. Confirm Stripe Connect supports creator payouts in all four launch countries and its fees.
+3. Select the AI moderation vendor and the outsourced moderation vendor.
+4. Legal review of virtual-gift cash-out and of video chat rules in the launch countries.
+5. Whether premium gets further benefits beyond the gender filter and unlimited matches.
+
+Resolved in v0.2: launch region, Apple Sign-In, age and AI moderation, moderation staffing, premium price, coin economy, daily match limit, ringing, name.
 
 ---
 
