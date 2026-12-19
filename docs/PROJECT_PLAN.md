@@ -50,7 +50,7 @@ Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI mod
 |---|---|---|---|
 | A-1 | Review SRS v0.2 and close the remaining open questions (SRS section 8) | 1 pd | SRS v1.0 |
 | A-2 | Confirm Stripe Connect covers creator payouts in US, UK, Canada, Australia; confirm fees and KYC flow. Launch countries decided. (R5) | 1 pd | Decision record |
-| A-3 | Select AI moderation vendor and outsourced human-moderation vendor. Scope decided: Apple Sign-In in, AI moderation at launch, selfie age check deferred (R2, R11) | 3 pd | Vendor decision |
+| A-3 | Get moderation quotes for a tiered-sampling design (the single biggest cost swing, see COST_MODEL.md). Select AI moderation vendor and outsourced human-moderation vendor. Scope decided: Apple Sign-In in, AI moderation at launch, selfie age check deferred (R2, R11) | 3 pd | Vendor decision |
 | A-4 | Cost model v0.2 done (`COST_MODEL.md`, `cost_model.xlsx`). Remaining: replace assumptions with vendor quotes and re-run | 1 pd | Updated spreadsheet |
 | A-5 | Write legal documents: Terms, Privacy Policy, Community Guidelines, creator terms | 4 pd | Drafts for legal review |
 | A-6 | Trust and safety policy: report categories, actions, escalation. SLAs: urgent reports 1 hour, others 24 hours. Hire or contract in-house moderators and the after-hours vendor | 4 pd | Policy doc and staffing plan |
@@ -157,6 +157,7 @@ Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI mod
 | E3-6 | In-call chat and reactions (CALL-4) | 2 |
 | E3-7 | Video filters, beauty and virtual backgrounds with device-capability fallback (CALL-5) | 4 |
 | E3-8 | Call history, DND (CALL-7, 8) | 2 |
+| E3-10 | Pause unseen video: stop receiving hidden or backgrounded streams (CALL-11) | 2 |
 | E3-9 | Group-linked chat (GRP-5) | 1 |
 
 #### M4 Public rooms and live streaming (SRS 3.7, 3.9) ~ 24 pd
@@ -179,7 +180,8 @@ Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI mod
 | E5-4 | Skip, cooldown, timeout UX (MATCH-4, 5) | 2 |
 | E5-5 | Post-call screen: follow, report, block, next (MATCH-6, 8, SOC-7) | 2 |
 | E5-6 | Credit-metered matching: free minute allowance, coin rate, free first 10 s, blur until first moderation check (MATCH-9, CRED-7) | 3 |
-| E5-7 | AI moderation hookup for match calls: frame sampling, auto-end, report creation (SAFE-9) | 5 |
+| E5-7 | AI moderation hookup for match calls: on-device pre-filter, tiered frame sampling, trust-score sampling, auto-end, report creation (SAFE-9) | 7 |
+| E5-8 | Audio-first matching with mutual video upgrade and blur until first check (MATCH-10) | 4 |
 
 Gate: public matching launches only after M7 moderation tooling and staffing are live (see section 5).
 
@@ -189,6 +191,9 @@ Gate: public matching launches only after M7 moderation tooling and staffing are
 | E6-1 | Wallet and ledger functions with idempotency (COIN-4, 6) | 5 |
 | E6-8 | Credit metering engine: daily allowances, per-minute coin deduction, token renewal gate, refunds, low-balance flow (CRED-1 to 9) | 8 |
 | E6-9 | Admin-configurable rates, allowances and coin packs with bonus tiers (CRED-2, 4, 11) | 3 |
+| E6-10 | Paid creator calls: rate setting, metered billing, payout accrual, no-charge early end (CRED-12) | 6 |
+| E6-11 | Cosmetics and boosts shop, first-purchase offer, VIP levels, gift leaderboard and full-screen gift effects (ENG-1 to 4) | 8 |
+| E6-12 | Web checkout with bonus coins, subject to legal review (ENG-5) | 4 |
 | E6-2 | Coin packs through IAP, server receipt validation, restore (COIN-1, 2) | 5 |
 | E6-3 | Gift catalog, sending gifts, animations in rooms and streams (COIN-3, 5) | 5 |
 | E6-4 | Gifts in private calls and DMs (COIN-7) | 2 |
@@ -206,6 +211,7 @@ Gate: public matching launches only after M7 moderation tooling and staffing are
 | E7-5 | Catalog and config management (ADM-5) | 3 |
 | E7-6 | Payout provider integration, KYC, request and approval flow (PAY-2 to 4, ADM-6) | 8 |
 | E7-7 | Banned-word filter (SAFE-8) | 1 |
+| E7-10 | Creator onboarding and optional agency or referral program (ENG-6) | 5 |
 | E7-9 | AI moderation for public rooms and streams, priority-based report queue, appeals (SAFE-9, SAFE-4) | 5 |
 | E7-8 | Basic analytics dashboards (ADM-7) | 2 |
 
@@ -260,7 +266,7 @@ Assuming the team in section 2, working in parallel.
 | 24 to 27 | Phase 4 QA, security, store submission |
 | 27 to 30 | Beta and staged launch |
 
-About 32 weeks (7.5 months) with the suggested team, including about 2 weeks for AI moderation and push-based ringing and about 1 week for the credit metering engine. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
+About 34 weeks (8 months) with the suggested team, including about 2 weeks for AI moderation and push-based ringing, about 1 week for the credit metering engine, and about 2 weeks for creator calls, the cosmetics shop and web checkout. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
 
 ---
 

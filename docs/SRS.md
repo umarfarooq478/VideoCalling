@@ -1,6 +1,6 @@
 # Software Requirements Specification: Poppin (working name), Social Video Calling App
 
-Version 0.3 (draft) · 2026-12-19 · Status: for review. v0.2 recorded the decisions in section 1.5. v0.3 adds credit-based calling (section 3.12.4) after the cost model (`COST_MODEL.md`).
+Version 0.4 (draft) · 2026-12-19 · Status: for review. v0.2 recorded the decisions in section 1.5. v0.3 added credit-based calling (3.12.4). v0.4 adds the profitability changes from the cost model v0.3 (`COST_MODEL.md`): audio-first matching, creator calls, spender tiers, cosmetics, web checkout and tiered AI moderation.
 
 ---
 
@@ -169,6 +169,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | CALL-8 | Do Not Disturb mode makes the user appear busy and declines calls. | S |
 | CALL-9 | **Ringing.** Incoming calls ring in-app while the app is in the foreground. If the app is in the background or closed, the user receives a high-priority push (FCM high priority on Android, time-sensitive notification on iOS) with a ringtone that opens the incoming-call screen. There is no native call UI (CallKit or full-screen intent) in v1. The signaling layer must allow adding it later. A missed call is recorded if not answered within 30 seconds. | M |
 | CALL-10 | Calls can be rejected by a user who is on another call (busy status). | M |
+| CALL-11 | The client stops receiving remote video that is not visible (app in background, screen off, tile off-screen, minimized room) and resumes it when visible again. | M |
 
 ### 3.5 Private 1:1 calls
 | ID | Requirement | Pri |
@@ -211,6 +212,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | MATCH-6 | Post-call screen: follow, report, block, or continue to next. | M |
 | MATCH-7 | Matching logic runs in a Cloud Function and Firestore queue. Matches are created atomically so a user is never paired twice. | M |
 | MATCH-8 | A visible "Report" button is always present during a match call. Reports capture a short evidence record (call ID, timestamps, participants). | M |
+| MATCH-10 | Matches start audio-only. Either person can offer video, and video starts only when both accept. Users can switch back to audio at any time. Remote video stays blurred until the first AI moderation check passes. | M |
 | MATCH-9 | Random matching is metered in minutes with a free daily allowance, then coins per minute (see CRED-1 to CRED-12). The old limit of 20 matches per day is removed. | M |
 
 ### 3.9 Live streaming
@@ -281,7 +283,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | CRED-9 | The allowance is used before coins. The wallet shows allowance left today, coin balance and a history of minutes charged. | M |
 | CRED-10 | The gender filter is included in premium. For free users it costs extra coins per minute (rate admin-configurable, default off). | S |
 | CRED-11 | Coin packs give bonus coins on larger packs. Prices and coin amounts are admin-configurable. Default 100 coins = $1.00 on the smallest pack. | M |
-| CRED-12 | Creator-priced private calls (creator sets a per-minute coin rate and receives diamonds). | C |
+| CRED-12 | Paid calls with creators. A creator sets a per-minute coin rate (suggested range 20 to 200 coins). The caller is charged per minute from the coin balance with the same token-renewal metering as CRED-5. The creator receives diamonds at the standard payout rate. Either side can end the call, and a call ends with no charge if the creator ends it in the first 10 seconds. Creators opt in. | M |
 
 #### 3.12.3 Premium subscription
 | ID | Requirement | Pri |
@@ -290,6 +292,17 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | SUB-2 | Premium benefits for v1: gender filter in matching, larger daily free allowances (CRED-3), lower coin rates after the allowance, premium badge. Further benefits (extra effects, profile boosts) to be decided. | M |
 | SUB-3 | Subscription status verified server-side and synced from store notifications. | M |
 | SUB-4 | Restore purchases and manage subscription link. | M |
+
+#### 3.12.5 Spender engagement, cosmetics and web checkout
+| ID | Requirement | Pri |
+|---|---|---|
+| ENG-1 | Cosmetics and boosts shop paid with coins: profile frames, entrance effects, room themes, chat bubbles, and room boosts that raise a room's position in the feed for a set time. Items are catalog-managed in the admin dashboard. | M |
+| ENG-2 | First-purchase offer: a one-time discounted coin pack for new buyers. | M |
+| ENG-3 | VIP levels based on lifetime coin spend, giving cosmetic recognition (badges, entrance effects, profile flair). VIP levels give no safety or call advantages over other users. | S |
+| ENG-4 | Gift effects: larger gifts show full-screen animations and appear on a room's gift leaderboard. | M |
+| ENG-5 | Web checkout for coin packs with a bonus of extra coins, where store rules in the launch country allow it. Coins are credited to the same wallet after verified payment. Subject to legal review (task A-8). | S |
+| ENG-6 | Creator onboarding: application, identity verification through the payout provider, creator profile and rate setting, and an optional agency or referral program. | M |
+| ENG-7 | No user is charged for anything that was free before. Allowances and rates only change with advance notice in the app. | M |
 
 ### 3.13 Safety and moderation
 | ID | Requirement | Pri |
@@ -302,7 +315,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | SAFE-6 | Rate limits and anti-spam on follows, messages, calls and match skips. | M |
 | SAFE-7 | Community Guidelines accessible in-app. | M |
 | SAFE-8 | Banned-word filter in chat, usernames and room titles. | S |
-| SAFE-9 | Automated AI moderation (vendor to be selected, for example Hive or Sightengine) samples video frames and scans text in random matches, public rooms and live streams. High-confidence violations (for example nudity) end the call automatically and create a high-priority report. Borderline results create a report for human review. | M |
+| SAFE-9 | Automated AI moderation (vendor to be selected, for example Hive or Sightengine) samples video frames and scans text in random matches, public rooms and live streams. Sampling is tiered to control cost: an on-device pre-filter on the phone, dense sampling in the first 30 seconds, sparse sampling afterward, less sampling for accounts with a clean history, and extra checks after a report. Audio is checked at a lower rate. High-confidence violations (for example nudity) end the call automatically and create a high-priority report. Borderline results create a report for human review. | M |
 | SAFE-10 | Selfie age estimation or ID verification. Deferred; triggered if age-gate abuse is observed. | C |
 
 ### 3.14 Notifications
