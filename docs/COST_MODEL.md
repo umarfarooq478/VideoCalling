@@ -74,7 +74,7 @@ Deliberately **not** done: raising coin rates, shrinking free allowances, adding
 | 7 Paid creator calls | +11,063 | +3,843 |
 | 8 Cosmetics and boosts | **+14,535** | +3,472 |
 
-About 40% of the improvement is cost reduction (steps 1 to 4, $20.4K) and about 55% is new opt-in revenue (steps 6 to 8, $16.9K). The model reproduces the v0.2 result exactly when the v0.3 changes are switched off, as a check.
+About 54% of the improvement is cost reduction (steps 1 to 4, $20.4K) and about 44% is new opt-in revenue (steps 6 to 8, $16.9K). Web checkout adds the last 2%. The model reproduces the v0.2 result exactly when the v0.3 changes are switched off, as a check.
 
 ---
 
@@ -84,23 +84,23 @@ Margin per unit, after payment fees, creator payouts, Agora and AI moderation (A
 
 | Product | Revenue | Costs and payouts | **Margin** |
 |---|---|---|---|
-| Random match minute, paid with coins (3 coins) | $0.0286 | $0.0148 | **+$0.0135 per minute** |
-| Random match minute, audio-only, paid | $0.0286 | $0.0050 | **+$0.0226 per minute** |
+| Random match minute, paid with coins (3 coins) | $0.0286 | $0.0138 | **+$0.0148 per minute** |
+| Random match minute, audio-only, paid | $0.0286 | $0.0060 | **+$0.0226 per minute** |
 | Random match minute, free allowance | $0 | $0.0100 | -$0.0100 per minute |
 | Friend call minute beyond allowance (1 coin) | $0.0095 | $0.0053 | +$0.0043 per minute |
 | Friend call minute, free | $0 | $0.0040 | -$0.0040 per minute |
 | Public room minute watched, free | $0 | $0.0040 | -$0.0040 per minute |
 | Creator call minute, caller pays (about 60 coins) | $0.571 | $0.396 | **+$0.176 per minute** |
-| One gifted coin sold | $0.0095 | $0.0047 | +$0.0048 per coin (about 50%) |
+| One gifted coin sold (70% spent on gifts) | $0.0095 | $0.0048 | +$0.0048 per coin (about 50%) |
 | One dollar of cosmetics | $1.00 | $0.13 | +$0.87 |
 
 Reading it:
-- **Paid matching pays for itself.** Each paid minute covers about 1.3 free minutes of matching.
+- **Paid matching pays for itself.** Each paid minute covers about 1.5 free minutes of matching.
 - **Free minutes are an acquisition cost, not a loss to remove.** A free user costs $0.004 to $0.01 per minute and feeds the audience that gifts and creator calls depend on. The cost is capped by the daily allowances.
-- **Gifts, creator calls and cosmetics carry the profit.** Together they are about 70% of net revenue per user.
+- **Gifts, creator calls and cosmetics carry the profit.** Together they are about 63% of gross revenue per user.
 - Creator payouts are the largest cost on gifts, because creators receive 50% of face value. The bonus coin packs lower the margin further, so keep bonuses modest on large packs.
 
-Revenue mix per active user at base: gifts 47%, premium 14%, creator calls 12%, call minutes 12%, cosmetics 4%, plus fees and payouts taken out.
+Gross revenue mix at base: gifts 47%, premium 16%, creator calls 14%, call minutes 13%, cosmetics 4%. Fees and creator payouts are then taken out.
 
 ---
 
