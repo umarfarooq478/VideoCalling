@@ -51,7 +51,7 @@ Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI mod
 | A-1 | Review SRS v0.2 and close the remaining open questions (SRS section 8) | 1 pd | SRS v1.0 |
 | A-2 | Confirm Stripe Connect covers creator payouts in US, UK, Canada, Australia; confirm fees and KYC flow. Launch countries decided. (R5) | 1 pd | Decision record |
 | A-3 | Select AI moderation vendor and outsourced human-moderation vendor. Scope decided: Apple Sign-In in, AI moderation at launch, selfie age check deferred (R2, R11) | 3 pd | Vendor decision |
-| A-4 | Build cost model: Agora minutes, Stream MAU, Firebase, effects SDK, AI moderation, with 20 free matches per day and the 50% gift split | 3 pd | Spreadsheet and budget alerts plan |
+| A-4 | Cost model v0.2 done (`COST_MODEL.md`, `cost_model.xlsx`). Remaining: replace assumptions with vendor quotes and re-run | 1 pd | Updated spreadsheet |
 | A-5 | Write legal documents: Terms, Privacy Policy, Community Guidelines, creator terms | 4 pd | Drafts for legal review |
 | A-6 | Trust and safety policy: report categories, actions, escalation. SLAs: urgent reports 1 hour, others 24 hours. Hire or contract in-house moderators and the after-hours vendor | 4 pd | Policy doc and staffing plan |
 | A-7 | Verify the name Poppin (trademark, domain, App Store and Play availability), brand, store accounts (Apple, Google, Agora, Stream, Firebase billing) | 3 pd | Accounts ready |
@@ -178,7 +178,7 @@ Status after SRS v0.2: product decisions are made (region, Apple Sign-In, AI mod
 | E5-3 | Block/report-aware pairing (MATCH-3) | 2 |
 | E5-4 | Skip, cooldown, timeout UX (MATCH-4, 5) | 2 |
 | E5-5 | Post-call screen: follow, report, block, next (MATCH-6, 8, SOC-7) | 2 |
-| E5-6 | Daily match limit: 20 free per day, unlimited premium (MATCH-9) | 1 |
+| E5-6 | Credit-metered matching: free minute allowance, coin rate, free first 10 s, blur until first moderation check (MATCH-9, CRED-7) | 3 |
 | E5-7 | AI moderation hookup for match calls: frame sampling, auto-end, report creation (SAFE-9) | 5 |
 
 Gate: public matching launches only after M7 moderation tooling and staffing are live (see section 5).
@@ -187,6 +187,8 @@ Gate: public matching launches only after M7 moderation tooling and staffing are
 | ID | Task | Est. |
 |---|---|---|
 | E6-1 | Wallet and ledger functions with idempotency (COIN-4, 6) | 5 |
+| E6-8 | Credit metering engine: daily allowances, per-minute coin deduction, token renewal gate, refunds, low-balance flow (CRED-1 to 9) | 8 |
+| E6-9 | Admin-configurable rates, allowances and coin packs with bonus tiers (CRED-2, 4, 11) | 3 |
 | E6-2 | Coin packs through IAP, server receipt validation, restore (COIN-1, 2) | 5 |
 | E6-3 | Gift catalog, sending gifts, animations in rooms and streams (COIN-3, 5) | 5 |
 | E6-4 | Gifts in private calls and DMs (COIN-7) | 2 |
@@ -251,14 +253,14 @@ Assuming the team in section 2, working in parallel.
 | 3.5 to 5 | Foundations (D). UI design continues for later milestones. |
 | 5 to 7 | M0, then M1 starts |
 | 7 to 9 | M1 and M2 |
-| 9 to 14 | M3 calls |
+| 9 to 14 | M3 calls (start credit metering design early) |
 | 14 to 18 | M4 rooms and live, and start M6 |
 | 18 to 21 | M6 monetization and M5 matching |
 | 21 to 24 | M7 admin and payouts, M8 hardening |
 | 24 to 27 | Phase 4 QA, security, store submission |
 | 27 to 30 | Beta and staged launch |
 
-About 31 weeks (7 months) with the suggested team, including about 2 weeks added for AI moderation and push-based ringing. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
+About 32 weeks (7.5 months) with the suggested team, including about 2 weeks for AI moderation and push-based ringing and about 1 week for the credit metering engine. A smaller team or a later start on payouts changes this. Re-baseline after Phase 1.
 
 ---
 

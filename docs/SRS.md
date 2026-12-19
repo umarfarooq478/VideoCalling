@@ -1,6 +1,6 @@
 # Software Requirements Specification: Poppin (working name), Social Video Calling App
 
-Version 0.2 (draft) · 2026-12-19 · Status: for review. v0.2 records the decisions in section 1.5.
+Version 0.3 (draft) · 2026-12-19 · Status: for review. v0.2 recorded the decisions in section 1.5. v0.3 adds credit-based calling (section 3.12.4) after the cost model (`COST_MODEL.md`).
 
 ---
 
@@ -90,7 +90,7 @@ Admin web dashboard ──► Firebase (admin role) / Cloud Functions
 | Human moderation | Small in-house team plus outsourced after-hours coverage. Targets: urgent reports reviewed within 1 hour, others within 24 hours |
 | Premium pricing (US) | $9.99 per month, $59.99 per year |
 | Coin economy | 100 coins = $1.00 in packs of 500, 1,200, 3,000, 6,500 and 14,000 coins. 1 gifted coin = 1 diamond. Cash-out at $0.005 per diamond (50% platform share). Minimum cash-out $50. All values configurable by admin |
-| Free match limit | 20 random matches per day free, unlimited for premium |
+| Free match limit | Replaced in v0.3 by credit-based calling: free daily minute allowances, then coins per minute (section 3.12.4) |
 | Ringing | High-priority push with ringtone, no native call UI in v1 |
 
 ### 2.2 User classes
@@ -211,7 +211,7 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | MATCH-6 | Post-call screen: follow, report, block, or continue to next. | M |
 | MATCH-7 | Matching logic runs in a Cloud Function and Firestore queue. Matches are created atomically so a user is never paired twice. | M |
 | MATCH-8 | A visible "Report" button is always present during a match call. Reports capture a short evidence record (call ID, timestamps, participants). | M |
-| MATCH-9 | Free users are limited to 20 random matches per day (reset at local midnight). Premium users are unlimited. Limit is admin-configurable. | M |
+| MATCH-9 | Random matching is metered in minutes with a free daily allowance, then coins per minute (see CRED-1 to CRED-12). The old limit of 20 matches per day is removed. | M |
 
 ### 3.9 Live streaming
 | ID | Requirement | Pri |
@@ -267,11 +267,27 @@ Priority: **M** = must (v1), **S** = should (v1 if time), **C** = could (later).
 | PAY-4 | Cash-out requests are reviewed by an admin before payout, with an audit log. | M |
 | PAY-5 | Fraud controls: velocity limits, flags on suspicious gifting patterns, refund and chargeback handling. | M |
 
+#### 3.12.4 Credit-based calling
+| ID | Requirement | Pri |
+|---|---|---|
+| CRED-1 | Call time is metered per participant minute. Each person is billed for their own time in a call. | M |
+| CRED-2 | Free daily allowances per user (reset at local midnight): random matching 5 min, private friend calls 60 min, public rooms and live 60 min. Values are admin-configurable. | M |
+| CRED-3 | Premium allowances: random matching 30 min, private calls 180 min, public rooms 120 min. Premium is not unlimited. | M |
+| CRED-4 | After the allowance, minutes cost coins. Default rates: random matching 3 coins per minute for free users and 2 for premium; private calls and public rooms 1 coin per minute. All rates are admin-configurable. | M |
+| CRED-5 | Metering is enforced on the server. Agora tokens are short-lived (60 seconds) and are renewed only after the coins for the next minute are deducted. A call ends when the allowance and balance are used up. | M |
+| CRED-6 | Before the allowance runs out, the user sees a warning with remaining minutes and a top-up option. When it ends, the user sees a coin purchase screen. The user can continue with a bought pack without restarting the call where possible. | M |
+| CRED-7 | The first 10 seconds of a random match are free. Remote video stays blurred until the first AI moderation check passes. | M |
+| CRED-8 | Minutes lost to a platform fault or a failed connection are refunded automatically. | M |
+| CRED-9 | The allowance is used before coins. The wallet shows allowance left today, coin balance and a history of minutes charged. | M |
+| CRED-10 | The gender filter is included in premium. For free users it costs extra coins per minute (rate admin-configurable, default off). | S |
+| CRED-11 | Coin packs give bonus coins on larger packs. Prices and coin amounts are admin-configurable. Default 100 coins = $1.00 on the smallest pack. | M |
+| CRED-12 | Creator-priced private calls (creator sets a per-minute coin rate and receives diamonds). | C |
+
 #### 3.12.3 Premium subscription
 | ID | Requirement | Pri |
 |---|---|---|
 | SUB-1 | Auto-renewing subscription through store billing. US price: $9.99 per month, $59.99 per year. Regional pricing through store price tiers. | M |
-| SUB-2 | Premium benefits for v1: gender filter in matching, unlimited daily matches, premium badge. Further benefits (extra effects, profile boosts) to be decided. | M |
+| SUB-2 | Premium benefits for v1: gender filter in matching, larger daily free allowances (CRED-3), lower coin rates after the allowance, premium badge. Further benefits (extra effects, profile boosts) to be decided. | M |
 | SUB-3 | Subscription status verified server-side and synced from store notifications. | M |
 | SUB-4 | Restore purchases and manage subscription link. | M |
 
